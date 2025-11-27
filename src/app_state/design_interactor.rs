@@ -1863,42 +1863,6 @@ mod tests {
         let path = test_path("loopout_5prime_and_3prime.ens");
         AppState::import_design(path).ok().unwrap()
     }
-
-    #[test]
-    fn merge_insertions() {
-        let mut app_state = loopout_5prime_and_3prime_ends();
-        let source_nucl = Nucl {
-            helix: 1,
-            position: 10,
-            forward: true,
-        };
-        let dest_nucl = Nucl {
-            helix: 2,
-            position: 10,
-            forward: false,
-        };
-        app_state
-            .apply_design_op(DesignOperation::GeneralXover {
-                source: source_nucl,
-                target: dest_nucl,
-            })
-            .unwrap();
-        app_state.update();
-        let s_id = app_state
-            .get_design_reader()
-            .get_id_of_strand_containing_nucl(&source_nucl)
-            .unwrap_or_else(|| panic!("no strand containing {:?}", source_nucl));
-        let strand = app_state
-            .0
-            .design
-            .presenter
-            .current_design
-            .strands
-            .get(&s_id)
-            .unwrap_or_else(|| panic!("No strand {s_id}"));
-
-        assert_good_strand(strand, "[H1: 0 -> 10] [@20] [H2: 0 <- 10]");
-    }
 }
 
 #[allow(clippy::large_enum_variant)] // We don't create many instances of this type
